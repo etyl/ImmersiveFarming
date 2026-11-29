@@ -1,11 +1,13 @@
 Crop Diseases
 Keep 'em healthy !
 
-When growing, crops have a chance of becoming sick.
-<config;b;immersivefarming.spread_contamination;Sick crops can contaminate adjacent crops.;A sick crop does not spread the disease to adjacent crops.>
-Contaminated crops will have small flies around them (small black particles). After some time, contaminated crops will eventually die, giving no yield. Fully grown crops are safe: they cannot get sick, and a sick crop that reaches maturity is cured.
+When growing, crops have a chance of becoming sick. A sick crop does not die, but it stops growing until it is cured. Fully grown crops are safe: they cannot get sick, and harvesting a crop clears its disease.
+Sick crops are easy to spot: their leaves wither to a dull grey-brown speckled with rot and mould, pale violet mould covers their soil, spores rise from them and small flies circle around them. The <link;immersivefarming:fertility;trowel> also tells whether a crop is diseased or protected.
+<config;b;immersivefarming.contamination_spreads;Diseases are contagious: a sick crop contaminates the crops around it, and an untreated field ends up overrun.;A sick crop does not spread the disease to adjacent crops.><config;b;immersivefarming.disease_mostly_same_species; A disease mostly spreads between crops of the same species, and only sometimes jumps to other crops: alternating rows of different crops slows an outbreak down.;><config;b;immersivefarming.disease_same_species_only; A disease only spreads between crops of the same species: alternating rows of different crops keeps an outbreak within its row.;>
 
-<&bordeaux_mixture>Small fields can be treated by hand with §2Bordeaux Mixture§r, made from §2Copper Dust§r, §2Gunpowder§r and a water bottle. Right click a growing crop to cure it and protect it until it is fully grown. A bottle can be used 8 times.
+<&bordeaux_mixture>Small fields can be treated by hand with §2Bordeaux Mixture§r, made from §2Copper Dust§r, §2Gunpowder§r and a water bottle. Right click a growing crop to cure it and protect it until it is fully grown: protected crops keep a blue copper residue on their soil. A bottle holds 32 doses, and leaves an empty glass bottle. Plants that have their own right click action, such as sweet berry bushes, must be sneak-clicked.
 
 <&treated_water>Larger fields can be protected automatically: fill your <link;immersivefarming:irrigation;sprinklers> with pesticide instead of water. Crops in range of a sprinkler using pesticide are cured and protected.
-To make pesticide, mix §22 mB of Plant Oil§r with §218 mB of Water§r in the <link;refinery;Refinery>. Plant oil is made from seeds in the <link;squeezer;Squeezer>.
+To make pesticide, mix §2Copper Grit§r and §2Gunpowder§r into §2a bucket of Water§r in the <link;mixer;Mixer>.
+
+<&chemthrower>Pesticide can also be sprayed with a <link;chemthrower;Chemical Thrower>: every crop it hits is cured and protected. Fill the thrower from a tank or a barrel of pesticide. Beware of herbicide: it destroys crops and turns soil back into dirt.

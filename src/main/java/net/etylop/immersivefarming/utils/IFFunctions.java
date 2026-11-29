@@ -11,14 +11,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.AttachedStemBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.StemBlock;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.jetbrains.annotations.Nullable;
@@ -140,20 +138,6 @@ public final class IFFunctions {
     public static BlockPos getSoilPos(BlockGetter level, BlockPos clicked) {
         if (level.getBlockState(clicked).getBlock() instanceof Soil) return clicked;
         return getPlantBase(level, clicked).below();
-    }
-
-    /** Replaces a plant by a dead crop. */
-    public static void killPlant(LevelAccessor level, BlockPos pos, int flags) {
-        BlockPos base = getPlantBase(level, pos);
-        if (level.getBlockState(base).hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
-            // Two-half plants (pitcher, sunflower...): remove the upper half silently, without updating the lower half
-            BlockPos top = getPlantTop(level, base);
-            for (BlockPos p = top; p.getY() > base.getY(); p = p.below()) {
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), flags | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
-            }
-        }
-        // Other stacked plants (IE hemp, tomato vines on ropes...) handle their own unsupported blocks
-        level.setBlock(base, IFBlocks.DEAD_CROP.get().defaultBlockState(), flags | Block.UPDATE_NEIGHBORS);
     }
 
     /* ---------------------------------------------------------------- */

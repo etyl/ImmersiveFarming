@@ -90,6 +90,12 @@ public class AnimalStall
     {
         if(occupant!=null)
         {
+            // Killed: it is not coming back, the gate opens at once
+            if(animal!=null&&animal.isDeadOrDying())
+            {
+                clear();
+                return Change.LOST;
+            }
             Animal held = findOccupant(level, place.interior);
             if(held==null)
             {
@@ -103,9 +109,20 @@ public class AnimalStall
             hold(held, place.standing, place.yaw);
             return Change.NONE;
         }
-        // Closed by hand on an empty stall: nothing comes in
+        // Closed by hand on an empty stall: nothing comes in. But an animal the gate was closed on while it could not
+        // be taken (on a lead, not quite inside) is the animal of the stall once it can be: it is held, and the gate
+        // opens when it is gone. Nothing to tell the clients: the gate stays closed
         if(closed)
+        {
+            Animal inside = level.getGameTime()%10==0?findInside(level, place, accepts): null;
+            if(inside!=null)
+            {
+                occupant = inside.getUUID();
+                animal = inside;
+                missingTicks = 0;
+            }
             return Change.NONE;
+        }
         // The animal that was let out is not taken back in before it has left
         if(released!=null&&level.getEntitiesOfClass(Animal.class, place.doorway, a -> a.getUUID().equals(released)).isEmpty())
             released = null;

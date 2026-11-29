@@ -1,91 +1,158 @@
 {
-  "variants": {
-    "till=0": {
-      "model": "immersivefarming:block/soil0"
+  "multipart": [
+    {
+      "when": {
+        "till": "0"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil0"
+      }
     },
-    "till=1": {
-      "model": "immersivefarming:block/soil1"
+    {
+      "when": {
+        "till": "1"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil1"
+      }
     },
-    "till=2": {
-      "model": "immersivefarming:block/soil2"
+    {
+      "when": {
+        "till": "2"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil2"
+      }
     },
-    "till=3": {
-      "model": "immersivefarming:block/soil3"
+    {
+      "when": {
+        "till": "3"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil3"
+      }
     },
-    "till=4": {
-      "model": "immersivefarming:block/soil4"
+    {
+      "when": {
+        "till": "4"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil4"
+      }
     },
-    "till=5": {
-      "model": "immersivefarming:block/soil5"
+    {
+      "when": {
+        "till": "5"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil5"
+      }
     },
-    "till=6": {
-      "model": "immersivefarming:block/soil6"
+    {
+      "when": {
+        "till": "6"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil6"
+      }
     },
-    "till=7,moisture=0": {
-      "model": "immersivefarming:block/soil"
+    {
+      "when": {
+        "till": "7",
+        "moisture": "0"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil"
+      }
     },
-    "till=7,moisture=1,fertility=0": {
-      "model": "immersivefarming:block/soil_moist"
+    {
+      "when": {
+        "till": "7",
+        "moisture": "1|2|3|4|5|6",
+        "fertility": "0"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil_moist"
+      }
     },
-    "till=7,moisture=1,fertility=1": {
-      "model": "immersivefarming:block/soil_moist_f"
+    {
+      "when": {
+        "till": "7",
+        "moisture": "1|2|3|4|5|6",
+        "fertility": "1|2"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil_moist_f"
+      }
     },
-    "till=7,moisture=1,fertility=2": {
-      "model": "immersivefarming:block/soil_moist_f"
+    {
+      "when": {
+        "till": "7",
+        "moisture": "7"
+      },
+      "apply": {
+        "model": "immersivefarming:block/soil_flooded"
+      }
     },
-    "till=7,moisture=2,fertility=0": {
-      "model": "immersivefarming:block/soil_moist"
+    {
+      "when": {
+        "contaminated": "true",
+        "protected": "false"
+      },
+      "apply": [
+        {
+          "model": "immersivefarming:block/soil_blight_0"
+        },
+        {
+          "model": "immersivefarming:block/soil_blight_0",
+          "y": 90
+        },
+        {
+          "model": "immersivefarming:block/soil_blight_0",
+          "y": 180
+        },
+        {
+          "model": "immersivefarming:block/soil_blight_0",
+          "y": 270
+        },
+        {
+          "model": "immersivefarming:block/soil_blight_1"
+        },
+        {
+          "model": "immersivefarming:block/soil_blight_1",
+          "y": 90
+        },
+        {
+          "model": "immersivefarming:block/soil_blight_1",
+          "y": 180
+        },
+        {
+          "model": "immersivefarming:block/soil_blight_1",
+          "y": 270
+        }
+      ]
     },
-    "till=7,moisture=2,fertility=1": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=2,fertility=2": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=3,fertility=0": {
-      "model": "immersivefarming:block/soil_moist"
-    },
-    "till=7,moisture=3,fertility=1": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=3,fertility=2": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=4,fertility=0": {
-      "model": "immersivefarming:block/soil_moist"
-    },
-    "till=7,moisture=4,fertility=1": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=4,fertility=2": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=5,fertility=0": {
-      "model": "immersivefarming:block/soil_moist"
-    },
-    "till=7,moisture=5,fertility=1": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=5,fertility=2": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=6,fertility=0": {
-      "model": "immersivefarming:block/soil_moist"
-    },
-    "till=7,moisture=6,fertility=1": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=6,fertility=2": {
-      "model": "immersivefarming:block/soil_moist_f"
-    },
-    "till=7,moisture=7,fertility=0": {
-      "model": "immersivefarming:block/soil_flooded"
-    },
-    "till=7,moisture=7,fertility=1": {
-      "model": "immersivefarming:block/soil_flooded"
-    },
-    "till=7,moisture=7,fertility=2": {
-      "model": "immersivefarming:block/soil_flooded"
+    {
+      "when": {
+        "protected": "true"
+      },
+      "apply": [
+        {
+          "model": "immersivefarming:block/soil_protected"
+        },
+        {
+          "model": "immersivefarming:block/soil_protected",
+          "y": 90
+        },
+        {
+          "model": "immersivefarming:block/soil_protected",
+          "y": 180
+        },
+        {
+          "model": "immersivefarming:block/soil_protected",
+          "y": 270
+        }
+      ]
     }
-  }
+  ]
 }

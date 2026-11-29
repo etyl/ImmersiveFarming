@@ -9,6 +9,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 
 public class ModTags {
     public static class Blocks {
@@ -46,6 +47,12 @@ public class ModTags {
         private static TagKey<Item> forgeTag(String name) {
             return ItemTags.create(new ResourceLocation("forge", name));
         }
+    }
+
+    public static class Fluids {
+        // Fluids that cure and protect crops when sprayed with IE's chemical thrower (see PesticideChemthrowerEffect)
+        public static final TagKey<Fluid> PESTICIDE =
+                TagKey.create(Registries.FLUID, new ResourceLocation(ImmersiveFarming.MOD_ID, "pesticide"));
     }
 
     public static class Entities {

@@ -46,7 +46,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
@@ -59,8 +58,11 @@ import java.util.Map;
 public class SprinklerBlockEntity extends IEBaseBlockEntity implements IEServerTickableBE, IFluidPipe,
         IEClientTickableBE, IBlockBounds, IHasDummyBlocks, IConfigurableSides, IBlockOverlayText, IPlacementInteraction {
 
+    /** Small on purpose: a sprinkler switched from water to pesticide (or back) only has this much left to spray first */
+    public static final int TANK_CAPACITY = 50;
+
     // Only water and treated water can enter the tank, whatever pipe or mod fills it
-    public FluidTank tank = new FluidTank(FluidType.BUCKET_VOLUME, stack -> isAllowedFluid(stack.getFluid()));
+    public FluidTank tank = new FluidTank(TANK_CAPACITY, stack -> isAllowedFluid(stack.getFluid()));
     public Map<Direction, IEEnums.IOSideConfig> sideConfig = new EnumMap<>(Direction.class);
     {
         for(Direction d : DirectionUtils.VALUES)
@@ -147,6 +149,9 @@ public class SprinklerBlockEntity extends IEBaseBlockEntity implements IEServerT
         // Remove fluids that were piped in before the fluid check existed
         if (!tank.isEmpty() && !isAllowedFluid(tank.getFluid().getFluid()))
             tank.setFluid(FluidStack.EMPTY);
+        // Tanks saved when they held a bucket
+        if (tank.getFluidAmount() > tank.getCapacity())
+            tank.getFluid().setAmount(tank.getCapacity());
         if(descPacket)
             this.markContainingBlockForUpdate(null);
     }
@@ -171,14 +176,10 @@ public class SprinklerBlockEntity extends IEBaseBlockEntity implements IEServerT
 
         if (!isRSPowered() && this.tank.getFluidAmount() >= WATER_CONSUMPTION)
         {
+            // Read the fluid before draining: the drain can empty the tank until the pipes refill it
+            boolean pesticide = tank.getFluid().getFluid() == IFFluids.TREATED_WATER_FLUID.get();
             tank.drain(WATER_CONSUMPTION, IFluidHandler.FluidAction.EXECUTE);
-
-            if (this.tank.getFluid().getFluid() == IFFluids.TREATED_WATER_FLUID.get()) {
-                setState(getBlockState().setValue(ACTIVE, true).setValue(USING_PESTICIDE, true));
-            }
-            else {
-                setState(getBlockState().setValue(ACTIVE, true).setValue(USING_PESTICIDE, false));
-            }
+            setState(getBlockState().setValue(ACTIVE, true).setValue(USING_PESTICIDE, pesticide));
         }
         else
         {

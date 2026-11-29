@@ -54,7 +54,13 @@ public final class IFManual {
             case "baby_max_meals" -> Math.max(IFConfig.getSynced(animals.min_meals), IFConfig.getSynced(animals.max_meals));
             case "require_sunlight" -> IFConfig.getSynced(config.require_sunlight);
             case "replace_farmland" -> IFConfig.getSynced(config.replace_farmland);
-            case "spread_contamination" -> IFConfig.getSynced(config.spread_contamination);
+            case "contamination_spreads" -> IFConfig.getSynced(config.contamination_spread) > 0;
+            case "contamination_spread_percent" -> (int) Math.round(IFConfig.getSynced(config.contamination_spread) * 100);
+            // How diseases spread between species: mostly within one (0 < cross < 1), or only within one (cross = 0). Nothing to say otherwise
+            case "disease_mostly_same_species" -> IFConfig.getSynced(config.contamination_spread) > 0
+                    && IFConfig.getSynced(config.cross_species_spread) > 0 && IFConfig.getSynced(config.cross_species_spread) < 1;
+            case "disease_same_species_only" -> IFConfig.getSynced(config.contamination_spread) > 0
+                    && IFConfig.getSynced(config.cross_species_spread) <= 0;
             case "unfertilized_growth_percent" -> (int) Math.round(IFConfig.getSynced(config.unfertilized_growth) * 100);
             // Not a config value: mentions Farmer's Delight only when it is installed
             case "farmersdelight_loaded" -> ModList.get().isLoaded("farmersdelight");

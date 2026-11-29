@@ -1,5 +1,8 @@
 {
   "textures": [
-    "minecraft:generic_0"
+    "immersivefarming:disease_spore_0",
+    "immersivefarming:disease_spore_1",
+    "immersivefarming:disease_spore_2",
+    "immersivefarming:disease_spore_3"
   ]
 }

@@ -208,9 +208,12 @@ public class IFEvents {
 
             if (level.getBiome(plantPos).is(Tags.Biomes.IS_COLD)) {
                 event.setResult(Event.Result.DENY);
-                if (Math.random()<.3) {
-                    IFFunctions.killPlant(level, plantPos, 2);
-                }
+                return;
+            }
+
+            // Sick crops stop growing until they are cured
+            if (Soil.isDiseased(soilBlock)) {
+                event.setResult(Event.Result.DENY);
                 return;
             }
 

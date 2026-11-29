@@ -5,6 +5,7 @@ import net.etylop.immersivefarming.CommonInitializer;
 import net.etylop.immersivefarming.ImmersiveFarming;
 import net.etylop.immersivefarming.block.IFBlocks;
 import net.etylop.immersivefarming.client.model.ContentModels;
+import net.etylop.immersivefarming.client.renderer.DiseasedCropRenderer;
 import net.etylop.immersivefarming.client.renderer.IFModelLayers;
 import net.etylop.immersivefarming.client.renderer.entity.PlowRenderer;
 import net.etylop.immersivefarming.client.renderer.entity.SowerRenderer;
@@ -78,6 +79,9 @@ public final class ClientInitializer extends CommonInitializer {
                 final LocalPlayer player = Minecraft.getInstance().player;
             }
         });
+        mod.bus().addListener(DiseasedCropRenderer::onClientTick);
+        mod.bus().addListener(DiseasedCropRenderer::onRenderLevelStage);
+        mod.modBus().addListener(DiseasedCropRenderer::onRegisterShaders);
         mod.modBus().<FMLClientSetupEvent>addListener(e -> {
             MenuScreens.register(IFMenuTypes.PLOW_CART.get(), PlowScreen::new);
             MenuScreens.register(IFMenuTypes.SOWER_CART.get(), SowerScreen::new);

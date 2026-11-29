@@ -1,3 +1,18 @@
+##### Unreleased
+
+* Crop diseases reworked
+  * Sick crops no longer die, they stop growing until cured
+  * Diseases spread to nearby crops, mostly of the same species
+  * New visuals: sick crops wither, mould and spores on the soil
+  * Bordeaux mixture: 32 uses with a durability bar
+  * Pesticide can be sprayed with the Chemical Thrower
+  * Pesticide is now made in the Mixer from water, copper grit and gunpowder
+  * Debug stick to start or cure a disease (creative only)
+* Removed the Dead Crop: crops in cold biomes just don't grow
+* Sprinklers only hold 50 mB of fluid
+* Fixed the Animal Pen and Animal Breeder gate staying closed after the animal was killed
+
+
 ##### Version 1.20.1-0.5.1
 
 * Fixed the Immersive Farming manual entries conflicting with other Immersive Engineering addons

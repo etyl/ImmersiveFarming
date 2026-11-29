@@ -188,10 +188,9 @@ public final class IFConfig {
     }
 
     public static class CropConfig {
-        public final ForgeConfigSpec.BooleanValue spread_contamination;
         public final ForgeConfigSpec.DoubleValue start_contamination;
-        public final ForgeConfigSpec.DoubleValue proximity_contamination;
-        public final ForgeConfigSpec.DoubleValue lethality_contamination;
+        public final ForgeConfigSpec.DoubleValue contamination_spread;
+        public final ForgeConfigSpec.DoubleValue cross_species_spread;
         public final ForgeConfigSpec.DoubleValue stem_death;
         public final ForgeConfigSpec.DoubleValue evaporation;
         public final ForgeConfigSpec.DoubleValue flooded_growth;
@@ -217,15 +216,21 @@ public final class IFConfig {
             this.rich_yield_bonus = builder.comment("Extra loot from mature crops harvested on rich soil, as a fraction of the normal loot",
                             "(0.3 = +30% items on average, seeds included)")
                     .defineInRange("rich_yield_bonus", 0.3D, 0D, 1.0D);
-            this.spread_contamination = builder.comment("Whether sick crops can contaminate neighbouring crops")
-                    .define("spread_contamination", false);
-            this.start_contamination = builder.comment("Probability for a crop to become sick during a random tick")
-                    .defineInRange("start_contamination", 0.0001D, 0D, 1.0D);
-            this.proximity_contamination = builder.comment("Probability for a crop to be contaminated by a neighbouring sick crop during a random tick")
-                    .defineInRange("proximity_contamination", 0.1D, 0D, 1.0D);
-            this.lethality_contamination = builder.comment("Probability for a sick crop to die during a random tick")
-                    .defineInRange("lethality_contamination", 0.02D, 0D, 1.0D);
-            this.stem_death = builder.comment("Probability for a steam to die after giving a fruit")
+            this.start_contamination = builder.comment("Probability for a growing crop on soil to become sick during a random tick (each block gets one about every minute)",
+                            "A sick crop stops growing until it is cured (Bordeaux mixture, pesticide in a sprinkler or a chemical thrower)",
+                            "0 = crops never get sick")
+                    .defineInRange("start_contamination", 0.00005D, 0D, 1.0D);
+            // New key name (replaces spread_contamination and proximity_contamination), so that existing configs get the new default
+            this.contamination_spread = builder.comment("Probability, at each random tick of a sick crop, to contaminate each growing crop of the same species around it (diagonals and one block up or down included)",
+                            "Crops of other species catch it less often, see cross_species_spread",
+                            "Protected crops and crops in range of a pesticide sprinkler can't catch it",
+                            "0 = diseases don't spread")
+                    .defineInRange("contamination_spread", 0.1D, 0D, 1.0D);
+            this.cross_species_spread = builder.comment("Diseases spread mostly between crops of the same species (same seed or plant item, the one pick-block gives, such as wheat and wheat)",
+                            "Multiplier applied to contamination_spread when the neighbouring crop is of another species (such as wheat and carrots)",
+                            "1 = the species doesn't matter, 0 = diseases never jump to another species")
+                    .defineInRange("cross_species_spread", 0.2D, 0D, 1.0D);
+            this.stem_death = builder.comment("Probability for a stem to die after giving a fruit")
                     .defineInRange("stem_death", 0.5D, 0D, 1.0D);
             this.evaporation = builder.comment("Probability for soil that is not being watered to lose one water level during a random tick")
                     .defineInRange("evaporation", 0.01D, 0D, 1.0D);

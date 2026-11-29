@@ -4,10 +4,12 @@ import net.etylop.immersivefarming.ImmersiveFarming;
 import net.etylop.immersivefarming.fluid.IFFluids;
 import net.etylop.immersivefarming.item.custom.BordeauxMixtureItem;
 import net.etylop.immersivefarming.item.custom.CompostItem;
+import net.etylop.immersivefarming.item.custom.DiseaseDebugStickItem;
 import net.etylop.immersivefarming.item.custom.WateringCanItem;
 import net.etylop.immersivefarming.item.custom.TrowelItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -25,13 +27,16 @@ public class IFItems {
             () -> new CompostItem(new Item.Properties()));
 
     public static final RegistryObject<BordeauxMixtureItem> BORDEAUX_MIXTURE = ITEMS.register("bordeaux_mixture",
-            () -> new BordeauxMixtureItem(new Item.Properties().stacksTo(1)));
+            () -> new BordeauxMixtureItem(new Item.Properties().durability(BordeauxMixtureItem.USES).setNoRepair()));
 
     public static final RegistryObject<WateringCanItem> WATERING_CAN = ITEMS.register("watering_can",
             () -> new WateringCanItem(new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<TrowelItem> TROWEL = ITEMS.register("trowel",
             () -> new TrowelItem(new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<DiseaseDebugStickItem> DISEASE_DEBUG_STICK = ITEMS.register("disease_debug_stick",
+            () -> new DiseaseDebugStickItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     public static final RegistryObject<Item> WHEEL = ITEMS.register("wheel",
             () -> new Item(new Item.Properties()));

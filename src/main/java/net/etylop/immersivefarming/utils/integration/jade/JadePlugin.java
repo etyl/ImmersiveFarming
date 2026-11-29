@@ -1,12 +1,20 @@
 package net.etylop.immersivefarming.utils.integration.jade;
 
 import net.etylop.immersivefarming.ImmersiveFarming;
+import net.etylop.immersivefarming.block.custom.Soil;
 import net.etylop.immersivefarming.entity.AnimalFeeding;
+import net.etylop.immersivefarming.utils.IFFunctions;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.EntityAccessor;
+import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
@@ -23,6 +31,7 @@ import snownee.jade.api.theme.IThemeHelper;
  * (which stops counting down while a baby is hungry). Adults that need food to produce show whether they are hungry,
  * and milkable ones how long before they can be milked again.
  * The feeding state is only known by the server, hence the server data.
+ * Crops on soil show whether they are diseased or protected, read from the soil blockstate the client already has.
  */
 @WailaPlugin(ImmersiveFarming.MOD_ID)
 public class JadePlugin implements IWailaPlugin {
@@ -34,6 +43,8 @@ public class JadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerEntityComponent(BabyFeedingProvider.INSTANCE, Animal.class);
+        // Any block: the plant above the soil (whatever its class, and its upper half too) or the soil itself
+        registration.registerBlockComponent(CropHealthProvider.INSTANCE, Block.class);
     }
 
     public enum BabyFeedingProvider implements IEntityComponentProvider, IServerDataProvider<EntityAccessor> {
@@ -72,6 +83,31 @@ public class JadePlugin implements IWailaPlugin {
             int cooldown = data.getInt(MILKING_COOLDOWN);
             if (cooldown > 0) {
                 tooltip.add(Component.translatable("jade.immersivefarming.animal.next_milk", theme.seconds(cooldown)));
+            }
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+    }
+
+    public enum CropHealthProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = new ResourceLocation(ImmersiveFarming.MOD_ID, "crop_health");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            Level level = accessor.getLevel();
+            BlockPos soilPos = IFFunctions.getSoilPos(level, accessor.getPosition());
+            BlockState state = level.getBlockState(soilPos);
+            if (!(state.getBlock() instanceof Soil) || !Soil.hasGrowingPlant(level, soilPos)) return;
+            IThemeHelper theme = IThemeHelper.get();
+            if (Soil.isDiseased(state)) {
+                tooltip.add(theme.danger(Component.translatable("jade.immersivefarming.crop.diseased")));
+            } else if (state.getValue(Soil.PROTECTED)) {
+                tooltip.add(theme.success(Component.translatable("jade.immersivefarming.crop.protected")));
             }
         }
 

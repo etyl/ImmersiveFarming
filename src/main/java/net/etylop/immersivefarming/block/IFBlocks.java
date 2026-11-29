@@ -3,7 +3,6 @@ package net.etylop.immersivefarming.block;
 import blusunrize.immersiveengineering.common.blocks.BlockItemIE;
 import net.etylop.immersivefarming.ImmersiveFarming;
 import net.etylop.immersivefarming.block.custom.CompostingBinBlock;
-import net.etylop.immersivefarming.block.custom.DeadCrop;
 import net.etylop.immersivefarming.block.custom.FeedingTroughBlock;
 import net.etylop.immersivefarming.block.custom.Soil;
 import net.etylop.immersivefarming.block.custom.SprinklerBlock;
@@ -61,12 +60,6 @@ public class IFBlocks {
             "sprinkler_extended",
             () -> new SprinklerExtendedBlock(METAL_NO_OCCLUSION)
     );
-
-    public static final RegistryObject<DeadCrop> DEAD_CROP = registerBlock(
-            "dead_crop",
-            () -> new DeadCrop(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).pushReaction(PushReaction.DESTROY).noCollission().instabreak().sound(SoundType.CROP))
-    );
-
 
     public static final RegistryObject<CompostingBinBlock> COMPOSTING_BIN = BLOCKS.register(
             "composting_bin",

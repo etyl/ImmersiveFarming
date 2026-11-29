@@ -29,6 +29,9 @@ public class IFCreativeTab {
                                 IFMultiblockLogic.BREEDER.blockItem().get(),
                                 IFMultiblockLogic.ANIMAL_PEN.blockItem().get());
                         for (RegistryObject<Item> item : IFItems.ITEMS.getEntries()) {
+                            // Like the vanilla debug stick, only shown to players allowed to use it (operator items)
+                            if (item.get() == IFItems.DISEASE_DEBUG_STICK.get() && !params.hasPermissions())
+                                continue;
                             if (!hidden.contains(item.get()))
                                 output.accept(item.get());
                         }

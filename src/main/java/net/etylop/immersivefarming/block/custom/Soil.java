@@ -8,15 +8,21 @@ import net.etylop.immersivefarming.utils.IFFunctions;
 import net.etylop.immersivefarming.utils.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -49,8 +55,9 @@ public class Soil extends FarmBlock {
 
     private static final IFConfig.CropConfig cropConfig = IFConfig.get().cropConfig;
 
+    // Sick crop: it stops growing until it is cured, and contaminates the crops around it
     public static final BooleanProperty CONTAMINATED = BooleanProperty.create("contaminated");
-    // Treated with Bordeaux mixture: the crop can't get sick until it is fully grown (or removed)
+    // Treated (Bordeaux mixture, pesticide sprinkler or chemical thrower): the crop can't get sick until it is fully grown (or removed)
     public static final BooleanProperty PROTECTED = BooleanProperty.create("protected");
 
     // Progress towards rich soil (one step per crop grown to maturity on it), RICHNESS_MAX = rich.
@@ -167,53 +174,181 @@ public class Soil extends FarmBlock {
         }
         newState = newState.setValue(WATER, water);
 
-        // Update contaminated level
-        boolean contaminated = pState.getValue(CONTAMINATED);
-        boolean isUnderCrops = isUnderCrops(pLevel, pPos);
-        if (!isUnderCrops) {
-            // The protection only lasts for the crop it was applied to
+        // Update the crop's health. A sick crop doesn't die, it stops growing (see IFEvents#onCropGrowth) until cured.
+        // C=1 P=1 can only come from commands: it counts as protected and is normalised here.
+        boolean wasSick = isDiseased(pState);
+        boolean growingPlant = hasGrowingPlant(pLevel, pPos);
+        if (!growingPlant) {
+            // Fallback for crops removed without a shape update: the state only lasts for the crop it was applied to
             newState = newState.setValue(CONTAMINATED, false).setValue(PROTECTED, false);
         }
-        else if (sprinkler == SprinklerRegistry.TREATED_WATER || pState.getValue(PROTECTED)) {
+        else if (sprinkler == SprinklerRegistry.TREATED_WATER) {
+            // Pesticide sprinklers cure and protect the crops in their range
+            newState = newState.setValue(CONTAMINATED, false).setValue(PROTECTED, true);
+        }
+        else if (pState.getValue(PROTECTED)) {
             newState = newState.setValue(CONTAMINATED, false);
         }
-        else if (!contaminated && Math.random()<cropConfig.start_contamination.get()) {
+        else if (!pState.getValue(CONTAMINATED) && pRandom.nextDouble() < cropConfig.start_contamination.get()) {
             newState = newState.setValue(CONTAMINATED, true);
-        }
-        else if (contaminated && Math.random()<cropConfig.lethality_contamination.get()) {
-            IFFunctions.killPlant(pLevel, pPos.above(), 3);
-            // Keep the soil (water, fertility, tilling) but clear the contamination with the crop gone
-            pLevel.setBlock(pPos, newState.setValue(CONTAMINATED, false), 2);
-            return;
-        }
-        else if (contaminated && cropConfig.spread_contamination.get()) {
-            for (BlockPos blockpos : BlockPos.betweenClosed(pPos.offset(-1, 0, -1), pPos.offset(1, 1, 1))) {
-                if (blockpos.equals(pPos))
-                    continue;
-                BlockState neighbour = pLevel.getBlockState(blockpos);
-                if (neighbour.getBlock() instanceof Soil && !neighbour.getValue(CONTAMINATED) && !neighbour.getValue(PROTECTED) && isUnderCrops(pLevel, blockpos) && Math.random()<cropConfig.proximity_contamination.get()) {
-                    pLevel.setBlock(blockpos, neighbour.setValue(CONTAMINATED, true), 2);
-                }
-            }
+            outbreakEffects(pLevel, pPos, pRandom);
         }
 
         if (newState != pState) {
-            pLevel.setBlock(pPos, newState, 2);
+            pLevel.setBlock(pPos, newState, Block.UPDATE_CLIENTS);
+        }
+        if (wasSick && growingPlant && sprinkler == SprinklerRegistry.TREATED_WATER) {
+            cureEffects(pLevel, pPos, true);
+        }
+        if (wasSick && isDiseased(newState)) {
+            spreadDisease(pLevel, pPos, pRandom);
         }
     }
 
+    /**
+     * Each growing crop around a sick one (diagonals and one block up or down included) may catch the disease.
+     * It mostly spreads within a species: a crop of another species only catches it with a cross_species_spread share of the chance.
+     */
+    private static void spreadDisease(ServerLevel level, BlockPos pos, RandomSource random) {
+        double chance = cropConfig.contamination_spread.get();
+        if (chance <= 0) return;
+        double crossSpecies = cropConfig.cross_species_spread.get();
+        // Plant of the sick crop, only read once a neighbour passed the first roll
+        BlockState sickPlant = null;
+        Item species = null;
+        for (BlockPos n : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            // Roll first, it is the cheapest check
+            if (n.equals(pos) || random.nextDouble() >= chance || !level.isLoaded(n)) continue;
+            BlockState neighbour = level.getBlockState(n);
+            if (!(neighbour.getBlock() instanceof Soil) || neighbour.getValue(CONTAMINATED) || neighbour.getValue(PROTECTED)) continue;
+            if (crossSpecies < 1) {
+                // Species = seed or plant item (what pick-block gives) of the plant right above the soil: the lower half or base
+                // block of tall plants, so it compares the same way from any soil, and it stays the same when a crop swaps blocks
+                // while growing (Farmer's Delight tomatoes). Falls back to the block when the plant has no item.
+                if (sickPlant == null) {
+                    sickPlant = level.getBlockState(pos.above());
+                    species = speciesOf(level, pos.above(), sickPlant);
+                }
+                BlockPos plantPos = n.above();
+                BlockState plant = level.getBlockState(plantPos);
+                Item plantSpecies = speciesOf(level, plantPos, plant);
+                boolean sameSpecies = species != null && plantSpecies != null ? species == plantSpecies : plant.is(sickPlant.getBlock());
+                if (!sameSpecies && random.nextDouble() >= crossSpecies) continue;
+            }
+            if (!hasGrowingPlant(level, n)) continue;
+            // Crops in range of a pesticide sprinkler can't catch it (SprinklerRegistry is server only, as is this)
+            if (SprinklerRegistry.getWatering(level, n) == SprinklerRegistry.TREATED_WATER) continue;
+            BlockPos target = n.immutable();
+            level.setBlock(target, neighbour.setValue(CONTAMINATED, true), Block.UPDATE_CLIENTS);
+            diseaseEffects(level, target, random, 4);
+        }
+    }
+
+    // Seed or plant item of a plant, null when it has none
+    @Nullable
+    @SuppressWarnings("deprecation")
+    private static Item speciesOf(BlockGetter level, BlockPos plantPos, BlockState plant) {
+        ItemStack seed = plant.getBlock().getCloneItemStack(level, plantPos, plant);
+        return seed.isEmpty() ? null : seed.getItem();
+    }
+
+    private static void outbreakEffects(ServerLevel level, BlockPos pos, RandomSource random) {
+        diseaseEffects(level, pos, random, 8);
+    }
+
+    // A puff of spores and a soft sound at the plant that just got sick
+    private static void diseaseEffects(ServerLevel level, BlockPos pos, RandomSource random, int spores) {
+        level.sendParticles(IFParticles.CONTAMINATION_PARTICLES.get(), pos.getX() + .5, pos.getY() + 1.2, pos.getZ() + .5, spores, .25, .15, .25, 0);
+        level.playSound(null, pos, SoundEvents.FUNGUS_PLACE, SoundSource.BLOCKS, 0.4F, 0.6F + 0.3F * random.nextFloat());
+    }
+
+    /** Whether the soil holds a sick crop, which doesn't grow and contaminates its neighbours (protection wins over the disease). */
+    public static boolean isDiseased(BlockState state) {
+        return state.getBlock() instanceof Soil && state.getValue(CONTAMINATED) && !state.getValue(PROTECTED);
+    }
+
+    /**
+     * Cures the crop on this soil and protects it until it is fully grown (Bordeaux mixture, pesticide spray).
+     * Returns whether there was something to do: a growing crop not already protected. Only changes the soil on the server,
+     * and does nothing when called again on the same crop.
+     */
+    public static boolean treat(Level level, BlockPos soilPos) {
+        BlockState state = level.getBlockState(soilPos);
+        if (!(state.getBlock() instanceof Soil) || (state.getValue(PROTECTED) && !state.getValue(CONTAMINATED))) return false;
+        if (!hasGrowingPlant(level, soilPos)) return false;
+        if (level instanceof ServerLevel serverLevel) {
+            boolean wasSick = isDiseased(state);
+            level.setBlock(soilPos, state.setValue(CONTAMINATED, false).setValue(PROTECTED, true), Block.UPDATE_CLIENTS);
+            cureEffects(serverLevel, soilPos, wasSick);
+        }
+        return true;
+    }
+
+    /**
+     * Makes the crop on this soil sick at once, even if it was protected, with the effects of a natural outbreak (disease debug stick).
+     * Returns whether there was a growing crop to infect. Only changes the soil on the server.
+     */
+    public static boolean infect(Level level, BlockPos soilPos) {
+        BlockState state = level.getBlockState(soilPos);
+        if (!(state.getBlock() instanceof Soil) || !hasGrowingPlant(level, soilPos)) return false;
+        if (level instanceof ServerLevel serverLevel) {
+            level.setBlock(soilPos, state.setValue(CONTAMINATED, true).setValue(PROTECTED, false), Block.UPDATE_CLIENTS);
+            outbreakEffects(serverLevel, soilPos, serverLevel.getRandom());
+        }
+        return true;
+    }
+
+    /**
+     * Cures the sick crop on this soil without protecting it: it is healthy again and can get sick again (disease debug stick).
+     * Returns whether the crop was sick. Only changes the soil on the server.
+     */
+    public static boolean cure(Level level, BlockPos soilPos) {
+        BlockState state = level.getBlockState(soilPos);
+        if (!isDiseased(state)) return false;
+        if (level instanceof ServerLevel serverLevel) {
+            level.setBlock(soilPos, state.setValue(CONTAMINATED, false), Block.UPDATE_CLIENTS);
+            cureEffects(serverLevel, soilPos, true);
+        }
+        return true;
+    }
+
+    // A glint of copper, and the spores scattering if the crop was sick
+    static void cureEffects(ServerLevel level, BlockPos pos, boolean wasSick) {
+        double x = pos.getX() + .5, y = pos.getY() + 1.3, z = pos.getZ() + .5;
+        level.sendParticles(ParticleTypes.SCRAPE, x, y, z, 8, .3, .25, .3, 0);
+        if (wasSick) {
+            level.sendParticles(IFParticles.CONTAMINATION_PARTICLES.get(), x, y, z, 6, .35, .2, .35, 0.02);
+            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25F, 1.6F);
+        }
+    }
+
+    // Harvesting or breaking the crop (or letting it mature) clears its disease and protection at once,
+    // so a seed planted afterwards starts healthy. Crop growth uses flag 2, which still sends shape updates.
     @Override
-    public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {
-        if (pState.getValue(CONTAMINATED)) {
-            spawnContaminatedParticles(pLevel, pPos);
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        BlockState result = super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+        if (direction == Direction.UP && result.is(this) && (result.getValue(CONTAMINATED) || result.getValue(PROTECTED))
+                && !hasGrowingPlant(level, pos)) {
+            result = result.setValue(CONTAMINATED, false).setValue(PROTECTED, false);
         }
+        return result;
     }
 
-    private static void spawnContaminatedParticles(Level level, BlockPos pos) {
-        for(int i = 0; i < 10; i++) {
+    // Rising spores and flies circling the sick plant
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!isDiseased(state)) return;
+        int height = Mth.clamp(IFFunctions.getPlantTop(level, pos.above()).getY() - pos.getY(), 1, 3);
+        // Few spores: the withered plant already marks the disease, more spores turn a sick field into a haze
+        if (random.nextFloat() < 0.6F) {
             level.addParticle(IFParticles.CONTAMINATION_PARTICLES.get(),
-                    pos.getX() + Math.random(), pos.getY() + 1 + Math.random(), pos.getZ() + Math.random(),
-                    0,0,0);
+                    pos.getX() + .2 + .6 * random.nextDouble(), pos.getY() + 1.0 + .4 * height * random.nextDouble(), pos.getZ() + .2 + .6 * random.nextDouble(),
+                    0, 0.01, 0);
+        }
+        if (random.nextFloat() < 0.2F) {
+            // The fly circles around its spawn position
+            level.addParticle(IFParticles.DISEASE_FLY.get(),
+                    pos.getX() + .5, pos.getY() + 1.15 + .3 * height * random.nextDouble(), pos.getZ() + .5, 0, 0, 0);
         }
     }
 
@@ -226,10 +361,10 @@ public class Soil extends FarmBlock {
         return false;
     }
 
-    /** Whether the soil holds a crop that can be contaminated: one that is still growing (not dead, not fully grown). */
-    private static boolean isUnderCrops(BlockGetter pLevel, BlockPos pPos) {
+    /** Whether the soil holds a crop that can be contaminated: one that is still growing (not fully grown). */
+    public static boolean hasGrowingPlant(BlockGetter pLevel, BlockPos pPos) {
         BlockState plant = pLevel.getBlockState(pPos.above());
-        if (plant.getBlock() instanceof DeadCrop || !IFFunctions.isGrowing(plant)) return false;
+        if (!IFFunctions.isGrowing(plant)) return false;
         BlockState state = pLevel.getBlockState(pPos);
         return plant.getBlock() instanceof net.minecraftforge.common.IPlantable && state.canSustainPlant(pLevel, pPos, Direction.UP, (net.minecraftforge.common.IPlantable)plant.getBlock());
     }

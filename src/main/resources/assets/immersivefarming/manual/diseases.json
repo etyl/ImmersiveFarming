@@ -10,5 +10,13 @@
         "item": "immersivefarming:treated_water_bucket"
       }
     ]
+  },
+  "chemthrower": {
+    "type": "item_display",
+    "items": [
+      {
+        "item": "immersiveengineering:chemthrower"
+      }
+    ]
   }
 }

@@ -12,7 +12,8 @@ import net.etylop.immersivefarming.block.utils.IFDynamicModel;
 import net.etylop.immersivefarming.gui.screen.ComposterScreen;
 import net.etylop.immersivefarming.gui.IFMenuTypes;
 import net.etylop.immersivefarming.particle.IFParticles;
-import net.etylop.immersivefarming.particle.custom.ContaminationParticles;
+import net.etylop.immersivefarming.particle.custom.DiseaseFlyParticle;
+import net.etylop.immersivefarming.particle.custom.DiseaseSporeParticle;
 import net.etylop.immersivefarming.particle.custom.SprinklerParticles;
 import net.etylop.immersivefarming.utils.IFBasicClientProperties;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -36,7 +37,8 @@ public class IFEventBusEvents {
     @SubscribeEvent
     public static void registerParticleFactories(final RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(IFParticles.SPRINKLER_PARTICLES.get(), SprinklerParticles.Provider::new);
-        event.registerSpriteSet(IFParticles.CONTAMINATION_PARTICLES.get(), ContaminationParticles.Provider::new);
+        event.registerSpriteSet(IFParticles.CONTAMINATION_PARTICLES.get(), DiseaseSporeParticle.Provider::new);
+        event.registerSpriteSet(IFParticles.DISEASE_FLY.get(), DiseaseFlyParticle.Provider::new);
     }
 
     @SubscribeEvent

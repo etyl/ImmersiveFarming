@@ -22,6 +22,7 @@ import net.etylop.immersivefarming.network.clientbound.UpdateDrawnMessage;
 import net.etylop.immersivefarming.network.serverbound.ActionKeyMessage;
 import net.etylop.immersivefarming.network.serverbound.ToggleSlowMessage;
 import net.etylop.immersivefarming.particle.IFParticles;
+import net.etylop.immersivefarming.utils.integration.ie.PesticideChemthrowerEffect;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -90,13 +91,13 @@ public class ImmersiveFarming {
         ItemBlockRenderTypes.setRenderLayer(IFFluids.TREATED_WATER_BLOCK.get(), RenderType.translucent());
         ItemBlockRenderTypes.setRenderLayer(IFFluids.TREATED_WATER_FLUID.get(), RenderType.translucent());
         ItemBlockRenderTypes.setRenderLayer(IFFluids.TREATED_WATER_FLOWING.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(IFBlocks.DEAD_CROP.get(), RenderType.cutout());
         // Runs after IE's client setup, which creates the manual
         event.enqueueWork(IFManual::registerConfigGetters);
     }
 
     private void setup(final FMLCommonSetupEvent event) {
-        // some preinit code
+        // IE registers its chemthrower effects during the parallel common setup: add ours afterwards, on the main thread
+        event.enqueueWork(PesticideChemthrowerEffect::register);
     }
 
     private static class InitContext implements Initializer.Context {

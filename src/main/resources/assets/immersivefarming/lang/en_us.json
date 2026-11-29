@@ -2,13 +2,12 @@
   "block.immersivefarming.soil": "Soil",
   "block.immersivefarming.sprinkler": "Sprinkler",
   "block.immersivefarming.sprinkler_extended": "High Pressure Sprinkler",
-  "block.immersivefarming.dead_crop": "Dead Crop",
+  "block.immersivefarming.treated_water": "Pesticide",
 
   "itemGroup.immersivefarmingtab": "Immersive Farming",
   "item.immersivefarming.treated_water_bucket": "Pesticide Bucket",
   "item.immersivefarming.compost": "Compost",
   "item.immersivefarming.bordeaux_mixture": "Bordeaux Mixture",
-  "item.immersivefarming.bordeaux_mixture.uses": "Uses: %s/%s",
   "item.immersivefarming.watering_can": "Watering Can",
   "item.immersivefarming.watering_can.water": "Water: %s/%s",
   "item.immersivefarming.trowel": "Trowel",
@@ -24,6 +23,8 @@
   "item.immersivefarming.trowel.protected": "Protected",
   "item.immersivefarming.trowel.rich": "Rich",
   "item.immersivefarming.trowel.richness": "Enriching: %s/%s",
+  "item.immersivefarming.disease_debug_stick": "Debug Stick (Crop Disease)",
+  "item.immersivefarming.disease_debug_stick.tooltip": "Right click a growing crop to make it sick, or to cure it",
 
   "fluid.immersivefarming.treated_water_fluid": "Pesticide",
   "fluid.immersivefarming.wet_matter_fluid": "Wet Matter",
@@ -57,6 +58,9 @@
   "jade.immersivefarming.baby.fed": "Fed",
   "jade.immersivefarming.baby.meals_left": "Meals left: %s",
   "jade.immersivefarming.animal.next_milk": "Next Milk: %s",
+  "config.jade.plugin_immersivefarming.crop_health": "Crop Health",
+  "jade.immersivefarming.crop.diseased": "Diseased: not growing",
+  "jade.immersivefarming.crop.protected": "Protected from diseases",
   "jei.immersivefarming.feeding_trough.info": "Baby farm animals need to be fed a few times to grow up: once they have eaten, they grow for a while, then stop growing until they eat again. Adults must eat before producing: cows, goats and mooshrooms before each milking (and their milk takes a few minutes to come back), chickens before each egg, sheared sheep before their wool grows back. Feed animals their breeding food by hand, or fill a Feeding Trough: hungry animals nearby come and eat from it. The trough holds 64 items of a single kind of food, until it is empty. Sneak to insert a whole stack, sneak with an empty hand to take the food back.",
 
   "item.immersivefarming.plow": "Plow",
@@ -69,7 +73,7 @@
   "subtitles.immersivefarming.cart.attached": "Cart attaches",
   "subtitles.immersivefarming.cart.detached": "Cart detaches",
   "subtitles.immersivefarming.cart.placed": "Cart placed",
-  "jei.immersivefarming.treated_water.info": "Fill a sprinkler with pesticide instead of water to cure and prevent crop diseases in its range. Pesticide is made in the Refinery from plant oil and water.",
+  "jei.immersivefarming.treated_water.info": "Fill a sprinkler with pesticide instead of water to cure and prevent crop diseases in its range, or spray it on crops with a Chemical Thrower. Pesticide is made in the Mixer from water, copper grit and gunpowder.",
   "jei.immersivefarming.energy": "%s RF",
   "jei.immersivefarming.time": "%ss"
 }
